@@ -1,0 +1,194 @@
+:root {
+  --text-primary: #1a1a1a;
+  --text-secondary: #6b6b6b;
+  --border: rgba(0, 0, 0, 0.15);
+  --radius: 8px;
+  --bg: #ffffff;
+  --ctl: #f4f4f4;
+
+  /* Lobe and outline colours; the WebGL views read these through src/colors.js */
+  --positive: #d85a30;
+  --negative: #378add;
+  --contour: #888888;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-primary: #ececec;
+    --text-secondary: #a0a0a0;
+    --border: rgba(255, 255, 255, 0.18);
+    --bg: #1c1c1c;
+    --ctl: #2a2a2a;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+
+figure {
+  margin: 0;
+}
+
+/* Controls */
+
+select,
+button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--ctl);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+button:hover,
+select:hover {
+  border-color: var(--text-secondary);
+}
+
+input[type="range"] {
+  accent-color: var(--positive);
+  width: 120px;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 10px;
+}
+
+.label {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.value {
+  font-size: 13px;
+}
+
+.value--pct {
+  min-width: 36px;
+}
+
+.value--len {
+  min-width: 56px;
+}
+
+/* Views */
+
+.views {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.viewport {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  cursor: grab;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.viewport canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* Readout */
+
+.formula {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 13px;
+  margin: 12px 0 6px;
+}
+
+.info {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-right: 5px;
+}
+
+.swatch--pos {
+  background: var(--positive);
+}
+
+.swatch--neg {
+  background: var(--negative);
+}
+
+.swatch--line {
+  height: 2px;
+  border-radius: 0;
+  background: var(--contour);
+  vertical-align: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

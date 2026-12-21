@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hydrogen orbital explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+<main>
+  <h1>Hydrogen orbital explorer</h1>
+  <h2 class="sr-only">3D isosurface of a hydrogen orbital with a movable slicing plane, alongside the 2D cross-section on that plane.</h2>
+
+  <div class="row">
+    <label class="label" for="n-select">n</label>
+    <select id="n-select">
+      <option>1</option>
+      <option>2</option>
+      <option selected>3</option>
+      <option>4</option>
+    </select>
+    <label class="label" for="l-select">ℓ</label>
+    <select id="l-select"></select>
+    <label class="label" for="orbital-select">orbital</label>
+    <select id="orbital-select"></select>
+  </div>
+
+  <div class="row">
+    <label class="label" for="enclosed">enclosed</label>
+    <input type="range" id="enclosed" min="50" max="95" step="1" value="90">
+    <span id="enclosed-value" class="value value--pct">90%</span>
+    <label class="label" for="offset">offset</label>
+    <input type="range" id="offset" min="-1" max="1" step="0.01" value="0">
+    <span id="offset-value" class="value value--len">0 a₀</span>
+  </div>
+
+  <div class="row">
+    <button id="plane-xz">xz plane</button>
+    <button id="plane-yz">yz plane</button>
+    <button id="plane-xy">xy plane</button>
+    <label class="label toggle"><input type="checkbox" id="show-outline" checked>outline</label>
+  </div>
+
+  <div class="views">
+    <figure>
+      <div class="viewport" id="volume-box" tabindex="0" role="img" aria-label="3D isosurface; drag or arrow keys to orbit">
+        <canvas id="volume-canvas"></canvas>
+        <canvas id="volume-overlay"></canvas>
+      </div>
+      <figcaption class="caption">3D isosurface: drag to orbit</figcaption>
+    </figure>
+    <figure>
+      <div class="viewport" id="slice-box" tabindex="0" role="img" aria-label="Slice; drag or arrow keys to rotate the plane">
+        <canvas id="slice-canvas"></canvas>
+        <canvas id="slice-overlay"></canvas>
+      </div>
+      <figcaption class="caption">Slice: drag to rotate the plane</figcaption>
+    </figure>
+  </div>
+
+  <div id="formula" class="formula" aria-live="polite" aria-atomic="true"></div>
+  <div id="info" class="info"></div>
+
+  <div class="legend">
+    <span><span class="swatch swatch--pos"></span>ψ &gt; 0</span>
+    <span><span class="swatch swatch--neg"></span>ψ &lt; 0</span>
+    <span id="outline-legend"><span class="swatch swatch--line"></span>isosurface on slice</span>
+  </div>
+</main>
+</body>
+</html>
