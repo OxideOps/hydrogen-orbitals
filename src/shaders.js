@@ -86,7 +86,9 @@ ${COMMON}
 uniform vec3 uCamPos, uCamRight, uCamUp, uCamForward;
 uniform vec3 uPlaneU, uPlaneV, uPlaneW;  // slicing plane axes and normal
 uniform float uExtent, uIso, uOffset;
+uniform int uSamples;                    // rays per pixel along each axis, averaged to smooth edges
 
+const int MAX_SAMPLES = 4;               // GLSL ES 1.0 loops need a constant bound
 const int MARCH_STEPS = 200;
 const int BISECT_STEPS = 7;
 const float FOV_SCALE = .36;
@@ -105,8 +107,8 @@ vec3 surfaceNormal(vec3 p) {
   return -normalize(g);
 }
 
-void main() {
-  vec2 sc = (gl_FragCoord.xy / uResolution) * 2. - 1.;
+// Premultiplied colour seen along the ray through screen point sc (−1 … 1).
+vec4 shade(vec2 sc) {
   vec3 rd = normalize(uCamForward + (sc.x * uCamRight + sc.y * uCamUp) * FOV_SCALE);
   vec3 ro = uCamPos;
 
@@ -173,6 +175,20 @@ void main() {
     }
   }
 
-  gl_FragColor = vec4(outColor, outAlpha);
+  return vec4(outColor, outAlpha);
+}
+
+void main() {
+  vec4 sum = vec4(0.);
+  float n = float(uSamples);
+  for (int i = 0; i < MAX_SAMPLES; i++) {
+    if (i >= uSamples) break;
+    for (int j = 0; j < MAX_SAMPLES; j++) {
+      if (j >= uSamples) break;
+      vec2 sub = (vec2(float(i), float(j)) + .5) / n - .5;
+      sum += shade((gl_FragCoord.xy + sub) / uResolution * 2. - 1.);
+    }
+  }
+  gl_FragColor = sum / (n * n);
 }
 `;

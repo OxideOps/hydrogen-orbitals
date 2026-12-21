@@ -14,7 +14,7 @@ const GRID = 41;
  * the number of lattice points it stands for: 2 per nonzero coordinate, 1 per zero one.
  *
  * Returns the samples and weights, the sample indices in ascending order of |ψ|,
- * the weighted sum of |ψ|², and the peak |ψ|.
+ * the weighted sum of |ψ|², and the peak |ψ| (refined between lattice points).
  */
 export function sampleOrbital(orbital) {
   const E = orbital.extent;
@@ -23,6 +23,7 @@ export function sampleOrbital(orbital) {
   const values = new Float32Array(count);
   const weights = new Uint8Array(count);
   let peak = 0;
+  let peakAt = [0, 0, 0];
   let total = 0;
   let c = 0;
   for (let i = 0; i < GRID; i++) {
@@ -32,7 +33,10 @@ export function sampleOrbital(orbital) {
         const w = (i ? 2 : 1) * (j ? 2 : 1) * (k ? 2 : 1);
         values[c] = v;
         weights[c] = w;
-        if (v > peak) peak = v;
+        if (v > peak) {
+          peak = v;
+          peakAt = [coord(i), coord(j), coord(k)];
+        }
         total += w * v * v;
         c++;
       }
@@ -40,7 +44,33 @@ export function sampleOrbital(orbital) {
   }
   const order = Uint32Array.from({ length: count }, (_, idx) => idx);
   order.sort((a, b) => values[a] - values[b]);
+  peak = refinePeak(orbital, peakAt, E / (GRID - 1));
   return { values, weights, order, total, peak: peak || 1 };
+}
+
+/** Climb from `start` to the nearby maximum of |ψ|, halving the step from `step` down to ~1e-6 a₀. */
+function refinePeak(orbital, start, step) {
+  let at = start;
+  let best = Math.abs(psi(orbital, ...at));
+  for (; step > 1e-6; step /= 2) {
+    let moved = true;
+    while (moved) {
+      moved = false;
+      for (let axis = 0; axis < 3; axis++) {
+        for (const sign of [-1, 1]) {
+          const next = at.slice();
+          next[axis] += sign * step;
+          const v = Math.abs(psi(orbital, ...next));
+          if (v > best) {
+            best = v;
+            at = next;
+            moved = true;
+          }
+        }
+      }
+    }
+  }
+  return best;
 }
 
 /** |ψ| level, as a fraction of the peak, whose isosurface encloses `fraction` of the probability. */

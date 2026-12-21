@@ -5,8 +5,11 @@ import { createShaderView, setOrbitalUniforms } from './gl.js';
 import { fitOverlay, drawAxisGizmo, drawMessage } from './overlay.js';
 import { scale } from './vec.js';
 
-/** The fragment shader is expensive, so cap the WebGL canvas's pixel ratio. */
-const MAX_GL_DPR = 1.5;
+/**
+ * Rays per CSS pixel along each axis. On a low-density screen each pixel averages a grid of
+ * rays to smooth the edges; on a high-density one the pixels are small enough for one ray.
+ */
+const RAYS_PER_CSS_PIXEL = 2;
 
 /**
  * Create the 3D view. Returns a render function taking:
@@ -20,7 +23,9 @@ export function createVolumeView(canvas, overlay, box) {
   function drawSurface(params) {
     const { orbital, camera, plane, offset, isoLevel } = params;
     const { gl, uniform } = view;
-    view.resize(box, Math.min(window.devicePixelRatio || 1, MAX_GL_DPR));
+    const dpr = window.devicePixelRatio || 1;
+    view.resize(box, dpr);
+    gl.uniform1i(uniform('uSamples'), Math.max(1, Math.round(RAYS_PER_CSS_PIXEL / dpr)));
     setOrbitalUniforms(view, params);
     gl.uniform3fv(uniform('uCamPos'), camera.pos);
     gl.uniform3fv(uniform('uCamRight'), camera.right);
